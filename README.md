@@ -1,96 +1,96 @@
 # ResetDNS
 
-Utilitas Windows untuk membersihkan cache DNS lokal melalui satu file batch. ResetDNS menjalankan `ipconfig /flushdns`, meminta hak Administrator melalui User Account Control (UAC) jika diperlukan, lalu menampilkan status hasilnya.
+A Windows utility for clearing the local DNS cache with a single batch file. ResetDNS runs `ipconfig /flushdns`, requests Administrator privileges through User Account Control (UAC) when needed, and reports the result.
 
-**Penulis:** [rackiet](https://github.com/rackiet)
+**Author:** [rackiet](https://github.com/rackiet)
 
-## Kegunaan
+## Overview
 
-ResetDNS membantu saat Windows masih menyimpan hasil pencarian DNS yang sudah tidak berlaku, misalnya setelah perubahan alamat server atau aktivasi domain baru. Cache tersebut dapat berupa alamat IP lama maupun jawaban bahwa suatu domain belum ditemukan (*negative DNS cache*).
+ResetDNS can help when Windows retains outdated DNS lookup results, such as after a server address changes or a new domain becomes active. These cached results may include an old IP address or a response indicating that a domain does not exist (*negative DNS caching*).
 
-Fitur utama:
+Features:
 
-- Permintaan hak Administrator otomatis melalui UAC.
-- Konfirmasi keberhasilan berdasarkan kode keluar `ipconfig`.
-- Pesan kesalahan jika operasi gagal atau permintaan UAC dibatalkan.
-- Mode terminal tanpa jeda dan bantuan bawaan.
-- Menggunakan komponen bawaan Windows, tanpa instalasi dependensi tambahan.
+- Automatic requests for Administrator privileges through UAC.
+- Success reporting based on the `ipconfig` exit code.
+- Clear error messages for failed operations or cancelled UAC requests.
+- A terminal mode without a final pause, plus built-in help.
+- Uses standard Windows components with no additional dependencies to install.
 
-## Persyaratan
+## Requirements
 
-- Windows 10 atau Windows 11.
-- Windows PowerShell bawaan tersedia.
-- Akses Administrator atau kredensial Administrator untuk menyetujui UAC.
+- Windows 10 or Windows 11.
+- Built-in Windows PowerShell available.
+- Administrator access or Administrator credentials to approve UAC requests.
 
-## Penggunaan
+## Usage
 
-### Melalui File Explorer
+### File Explorer
 
-1. Simpan `RESETDNS.bat` di komputer, atau unduh repositori ini sebagai ZIP lalu ekstrak.
-2. Klik dua kali `RESETDNS.bat`.
-3. Jika dialog UAC muncul, pilih **Yes**. Windows dapat meminta kredensial Administrator.
-4. Tunggu pesan **`[BERHASIL] Cache DNS Windows sudah dibersihkan.`**
-5. Buka kembali situs yang sebelumnya bermasalah, lalu tekan tombol apa saja untuk menutup jendela ResetDNS.
+1. Save `RESETDNS.bat` to your computer, or download this repository as a ZIP file and extract it.
+2. Double-click `RESETDNS.bat`.
+3. If a UAC prompt appears, select **Yes**. Windows may request Administrator credentials.
+4. Wait for **`[SUCCESS] The Windows DNS cache has been cleared.`**
+5. Try opening the affected website again, then press any key to close the ResetDNS window.
 
-### Melalui terminal
+### Terminal
 
-Buka terminal di folder tempat file berada, kemudian jalankan:
+Open a terminal in the folder containing the file, then run:
 
 ```powershell
 .\RESETDNS.bat
 ```
 
-Untuk selesai tanpa menunggu penekanan tombol:
+To exit without waiting for a key press:
 
 ```powershell
 .\RESETDNS.bat /nopause
 ```
 
-Opsi `/nopause` hanya menghilangkan jeda di akhir. Persetujuan UAC tetap diperlukan apabila terminal belum berjalan sebagai Administrator.
+The `/nopause` option skips the final pause. UAC approval is still required if the terminal is not already running as Administrator.
 
-Untuk menampilkan bantuan:
+To display help:
 
 ```powershell
 .\RESETDNS.bat /help
 ```
 
-## Cara kerja
+## How It Works
 
-1. Skrip memeriksa apakah terminal memiliki hak Administrator.
-2. Jika sudah, skrip menjalankan `ipconfig /flushdns` secara langsung. Jika belum, PowerShell meminta Windows menjalankan **hanya perintah pembersihan tersebut** dengan hak Administrator melalui UAC.
-3. Skrip menunggu proses selesai dan membaca kode keluarnya untuk menentukan status berhasil atau gagal.
+1. The script checks whether the terminal has Administrator privileges.
+2. If it does, the script runs `ipconfig /flushdns` directly. Otherwise, PowerShell requests elevated privileges through UAC for **the cache-clearing command only**.
+3. The script waits for the process to finish and checks its exit code to determine whether the operation succeeded.
 
-Operasi jaringan yang dijalankan adalah:
+The network operation performed is:
 
 ```bat
 ipconfig /flushdns
 ```
 
-Operasi ini membersihkan cache DNS pada komputer. Pengaturan server DNS, koneksi VPN, dan konfigurasi domain tetap seperti sebelumnya. Restart komputer tidak diperlukan untuk menjalankan pembersihan ini.
+This operation clears the DNS cache on the computer. DNS server settings, VPN connections, and domain configuration remain unchanged. Clearing the cache does not require a restart.
 
-## Kode keluar
+## Exit Codes
 
-Kode keluar dapat diperiksa melalui `$LASTEXITCODE` di PowerShell atau `%ERRORLEVEL%` di Command Prompt.
+Check the exit code using `$LASTEXITCODE` in PowerShell or `%ERRORLEVEL%` in Command Prompt.
 
-| Kode | Arti |
+| Code | Meaning |
 | --- | --- |
-| `0` | Cache berhasil dibersihkan, atau bantuan berhasil ditampilkan. |
-| `1` | Operasi gagal, termasuk jika PowerShell tidak tersedia. |
-| `2` | Permintaan UAC dibatalkan. |
-| `3` | Argumen tidak valid. |
+| `0` | The cache was cleared successfully, or help was displayed. |
+| `1` | The operation failed, including when PowerShell is unavailable. |
+| `2` | The UAC request was cancelled. |
+| `3` | Invalid arguments were supplied. |
 
-## Jika situs masih belum bisa diakses
+## Troubleshooting
 
-Pesan berhasil berarti **cache DNS Windows sudah dibersihkan**. Pesan tersebut bukan pemeriksaan ketersediaan situs.
+The success message confirms that **the Windows DNS cache was cleared**. Website availability must be checked separately.
 
-- **Browser masih memakai hasil lama:** tutup dan buka kembali browser, kemudian coba akses situs lagi.
-- **DNS VPN atau ISP masih menyimpan jawaban lama:** tunggu hingga masa cache (*TTL*) habis. Cache pada server tersebut tidak dapat dibersihkan dengan perintah lokal ini.
-- **Domain baru atau DNS baru diubah:** beberapa resolver dapat memperbarui hasil pada waktu yang berbeda. Pastikan record DNS dan nameserver sudah benar.
-- **Operasi gagal:** baca pesan kesalahan, pastikan UAC disetujui, atau jalankan file melalui **Run as administrator**. Pada perangkat yang dikelola organisasi, hubungi Administrator jika kebijakan perangkat membatasi operasi tersebut.
+- **The browser still uses cached results:** close and reopen the browser, then try the website again.
+- **Your VPN or ISP DNS resolver still has an old response:** wait for its cache lifetime (*TTL*) to expire. This local command cannot clear caches on those servers.
+- **The domain is new or its DNS configuration recently changed:** resolvers may refresh their results at different times. Verify that the DNS records and nameservers are correct.
+- **The operation fails:** read the error message, approve the UAC request, or launch the file using **Run as administrator**. On an organization-managed device, contact your Administrator if device policies restrict this operation.
 
-Kesalahan konfigurasi DNS, sertifikat HTTPS, maupun server situs perlu ditangani sesuai penyebabnya.
+DNS configuration errors, HTTPS certificate issues, and website server failures require fixes specific to their causes.
 
-## Referensi
+## References
 
 - [Microsoft Learn: ipconfig](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig)
 - [Microsoft Learn: Start-Process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/start-process?view=powershell-5.1)
